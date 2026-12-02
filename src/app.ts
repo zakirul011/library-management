@@ -1,6 +1,8 @@
 import express from "express";
 import authRouter from "./auth/auth.routes";
 import bookRouter from "./book/book.routes";
+import { sendRensponse } from "./utils/sendResponse";
+import globalErrorHandler from "./middleware/globalErrorHandler";
 
 const app = express()
 
@@ -12,5 +14,14 @@ app.get("/", (req, res) => {
 
 app.use("/api/auth", authRouter)
 app.use("/api/book", bookRouter)
+
+app.use((req, res) => {
+    sendRensponse(res, {
+        statusCode: 404,
+        message: `Page not found at ${req.method} ${req.url}`,
+    })
+})
+
+app.use(globalErrorHandler)
 
 export default app

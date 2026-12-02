@@ -19,16 +19,18 @@ const login = async (email: string, password: string) => {
 
     const user = fetchedUser.rows[0]
 
-    if (!user || !passwordHelpers.compareHash(password, user.password)) {
+    if (!user || !passwordHelpers.compareHash(password, user.password as string)) {
         throw new Error("Invalid email or password!");
     }
 
     const token = jwtHelpers.generateToken({
         id: user.id,
         name: user.name,
-        email: user.email
+        email: user.email,
+        role: user.role
     })
 
+    // delete user.password
     const { password: _, ...userInfo } = user
 
     return { userInfo, token }

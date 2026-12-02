@@ -13,6 +13,56 @@ const createBook = async (payload: IBook) => {
     return result.rows[0]
 }
 
-const bookService = { createBook }
+const getBooks = async (search: string) => {
+    let sql = `SELECT * FROM books`
+    let params: any[] = []
+
+    if (search) {
+        sql = `SELECT * FROM books WHERE title ILIKE $1 OR description ILIKE $1`
+        params = [`%${search}%`]
+    }
+
+    const result = await pool.query(sql, params)
+    return result.rows
+}
+
+const getSingleBook = async (id: string) => {
+    const result = await pool.query(`
+            SELECT * FROM books WHERE id = $1
+        `, [id])
+
+    return result.rows[0]
+}
+
+
+const updateBook = async (id: string, payload: Partial<IBook>) => {
+    const { title, description, author, isbn, total_copies, available_copies } = payload
+
+    const result = await pool.query(`
+        UPDATE books
+        SET 
+            title = COALESCE($1, title),
+            description = COALESCE($2, description),
+            author = COALESCE($3, author),
+            isbn = COALESCE($4, isbn),
+            total_copies = COALESCE($5, total_copies),
+            available_copies = COALESCE($6, available_copies)
+        WHERE id = $7        
+        RETURNING *
+    `, [title, description, author, isbn, total_copies, available_copies, id])
+
+    return result.rows[0]
+}
+
+const deleteBook = async (id: string) => {
+    const result = await pool.query(`
+            DELETE FROM books WHERE id = $1
+        `, [id])
+
+
+    return result.rows[0]
+}
+
+const bookService = { createBook, getBooks, getSingleBook, updateBook, deleteBook }
 
 export default bookService
